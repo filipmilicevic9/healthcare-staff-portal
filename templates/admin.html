@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <h1>Администрација</h1>
+  <p class="muted">Изаберите секцију за управљање.</p>
+  <div class="admin-links">
+    <a class="admin-link" href="{{ url_for('admin_contacts') }}">Контакти</a>
+    <a class="admin-link" href="{{ url_for('audit_view') }}">Евиденција активности</a>
+    <a class="admin-link" href="{{ url_for('manage_announcements') }}">Обавештења</a>
+    <a class="admin-link" href="{{ url_for('manage_activities') }}">Календар активности</a>
+    <a class="admin-link" href="{{ url_for('documents') }}">Документи</a>
+    <a class="admin-link" href="{{ url_for('settings') }}">Лого и линк распореда</a>
+    <a class="admin-link" href="{{ url_for('users_admin') }}">Кориснички налози</a>
+  </div>
+</div>
+{% endblock %}

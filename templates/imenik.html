@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <h1>Телефонски именик</h1>
+  <p class="muted">Изаберите одељење да видите контакте.</p>
+  <form class="search" method="get">
+    <input name="q" value="{{ q }}" placeholder="Претражи име, одељење, локал или телефон">
+    <button class="btn" type="submit">Претражи</button>
+    {% if q %}<a class="btn secondary" href="{{ url_for('imenik') }}">Очисти</a>{% endif %}
+  </form>
+
+  <div class="departments">
+    {% for group in groups %}
+      {% if not q or group.contacts %}
+      <details class="department" {% if q %}open{% endif %}>
+        <summary>
+          <span>{{ group.name }}</span>
+          <small>{{ group.contacts|length }} контаката</small>
+        </summary>
+        {% if group.contacts %}
+          <div class="contact-list">
+            {% for r in group.contacts %}
+            <article class="contact">
+              <div><strong>{{ r.ime }}</strong>{% if r.lokacija %}<div class="muted">{{ r.lokacija }}</div>{% endif %}</div>
+              <div class="contact-numbers">
+                {% if r.lokal %}<span>Локал: <b>{{ r.lokal }}</b></span>{% endif %}
+                {% if r.telefon %}<a href="tel:{{ r.telefon }}">{{ r.telefon }}</a>{% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted empty">Контакти још нису унети.</p>
+        {% endif %}
+      </details>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

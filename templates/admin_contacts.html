@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <h1>Управљање телефонским имеником</h1>
+  <p class="muted">Одаберите одељење, па унесите име и доступне бројеве.</p>
+  <a class="btn secondary" href="{{ url_for('admin') }}">← Администрација</a>
+  <h2 class="section-title">Контакти</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="form">
+      <input name="ime" placeholder="Име и презиме" required>
+      <select name="sluzba" required>
+        <option value="" disabled selected>Изаберите одељење</option>
+        {% for department in departments %}<option value="{{ department }}">{{ department }}</option>{% endfor %}
+      </select>
+      <input name="lokal" placeholder="Локал">
+      <input name="telefon" placeholder="Телефон">
+      <input name="lokacija" placeholder="Локација / напомена">
+    </div>
+    <br><button class="btn" type="submit">+ Додај контакт</button>
+  </form>
+
+  <h2 class="section-title">Унети контакти</h2>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <tr><th>Име</th><th>Одељење</th><th>Локал</th><th>Телефон</th><th>Акције</th></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.ime }}</td><td>{{ r.sluzba }}</td><td>{{ r.lokal or "" }}</td><td>{{ r.telefon or "" }}</td>
+        <td class="actions"><a class="btn" href="{{ url_for('edit', i=r.id) }}">Измени</a>
+          <form method="post" action="{{ url_for('delete', i=r.id) }}" onsubmit="return confirm('Обрисати овај контакт?')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Обриши</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+  <p class="muted empty">Именик је празан. Додај први контакт помоћу форме изнад.</p>
+  {% endif %}
+</div>
+{% endblock %}

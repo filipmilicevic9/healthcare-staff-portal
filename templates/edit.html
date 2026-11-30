@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <h1>Измени контакт</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="form">
+      <input name="ime" value="{{ r.ime }}" placeholder="Име и презиме" required>
+      <select name="sluzba" required>
+        {% for department in departments %}<option value="{{ department }}" {% if r.sluzba == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+      </select>
+      <input name="lokal" value="{{ r.lokal or '' }}" placeholder="Локал">
+      <input name="telefon" value="{{ r.telefon or '' }}" placeholder="Телефон">
+      <input name="lokacija" value="{{ r.lokacija or '' }}" placeholder="Локација / напомена">
+    </div>
+    <br><button class="btn" type="submit">Сачувај измене</button>
+    <a class="btn secondary" href="{{ url_for('admin_contacts') }}">Откажи</a>
+  </form>
+</div>
+{% endblock %}

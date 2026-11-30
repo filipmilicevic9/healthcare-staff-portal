@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <h1>Подешавања портала</h1>
+  <p class="muted">Овде постављаш лого и везу до Google Sheets распореда лекара.</p>
+  <form class="upload-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Линк Google Sheets распореда
+      <input type="url" name="schedule_sheet_url" value="{{ sheet_url }}" placeholder="https://docs.google.com/spreadsheets/d/...">
+    </label>
+    <p class="hint">Потребан је линк до табеле који почиње са https://docs.google.com/spreadsheets/.</p>
+    <label>Лого портала
+      <input class="file-input" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp">
+    </label>
+    <p class="hint">PNG, JPG или WebP, до 3 MB. Лого ће се приказивати у заглављу портала.</p>
+    {% if portal_logo %}<div><p>Тренутни лого:</p><img class="logo-image" src="{{ url_for('static', filename='uploads/' + portal_logo) }}" alt="Тренутни лого"></div>{% endif %}
+    <div class="admin-actions"><button class="btn" type="submit">Сачувај подешавања</button>
+      {% if portal_logo %}<button class="btn danger" type="submit" name="remove_logo" value="1" formnovalidate>Уклони лого</button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

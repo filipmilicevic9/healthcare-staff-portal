@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+<h1>Евиденција активности</h1>
+<p class="muted">Време је приказано по локалном времену (Београд). Евидентирају се измене базе и успешне пријаве/одјаве, без садржаја записа и лозинки.</p>
+<form method="get" class="upload-form"><label>Корисник<input name="actor" value="{{ filters.actor }}"></label><label>Датум<input type="date" name="day" value="{{ filters.day }}"></label><label>Акција<select name="action"><option value="">Све</option>{% for k,v in actions.items() %}<option value="{{ k }}" {% if filters.action == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label><label>Објекат<select name="entity"><option value="">Сви</option>{% for k,v in entities.items() %}<option value="{{ k }}" {% if filters.entity == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label><div class="admin-actions"><button class="btn">Филтрирај</button><a class="btn secondary" href="{{ url_for('audit_view') }}">Поништи</a><a class="btn secondary" href="{{ url_for('audit_csv', **filters) }}">CSV</a></div></form><div class="table-wrap"><table><tr><th>Време (Београд)</th><th>Корисник</th><th>Акција</th><th>Објекат</th><th>ID</th></tr>
+{% for r in rows %}<tr><td>{{ r.occurred_at|local_audit_time }}</td><td>{{ "Систем" if r.actor == "system" or (r.actor == "anonymous" and r.action == "INSERT" and r.entity == "korisnici") else r.actor }}{% if r.actor_id %} (#{{ r.actor_id }}){% endif %}</td><td>{{ actions.get(r.action, r.action) }}</td><td>{{ entities.get(r.entity, r.entity) }}</td><td>{{ r.entity_id }}</td></tr>{% else %}<tr><td colspan="5">Нема записа.</td></tr>{% endfor %}
+</table></div><p>Страница {{ page }}</p>
+{% if page > 1 %}<a class="btn secondary" href="{{ url_for('audit_view', page=page-1, **filters) }}">Претходна</a>{% endif %}
+{% if has_next %}<a class="btn" href="{{ url_for('audit_view', page=page+1, **filters) }}">Следећа</a>{% endif %}
+</div>
+{% endblock %}

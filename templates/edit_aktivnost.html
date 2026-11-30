@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block x %}
+<section class="panel">
+  <h1>Измени активност</h1>
+  <form class="upload-form" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Назив активности<input name="title" value="{{ row.title }}" maxlength="180" required></label>
+    <div class="form">
+      <label>Датум<input type="date" name="event_date" value="{{ row.event_date }}" required></label>
+      <label>Време<input type="time" name="event_time" value="{{ row.event_time or '' }}"></label>
+      <label>Место<input name="location" value="{{ row.location or '' }}" maxlength="180"></label>
+    </div>
+    <label>Опис<textarea name="description" rows="5" maxlength="5000">{{ row.description or '' }}</textarea></label>
+    <div class="admin-actions"><button class="btn" type="submit">Сачувај измене</button><a class="btn secondary" href="{{ url_for('manage_activities') }}">Откажи</a></div>
+  </form>
+</section>
+{% endblock %}

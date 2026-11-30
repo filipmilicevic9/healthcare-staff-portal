@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <div class="section-head"><div><h1>Документи за техничаре</h1><p class="muted">Упутства, процедуре и обрасци за рад.</p></div></div>
+  {% if session.get('role') == 'admin' %}
+  <form class="upload-form" method="post" action="{{ url_for('upload_document') }}" enctype="multipart/form-data" style="margin:18px 0 26px">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <h2>Постави документ</h2>
+    <div class="form">
+      <label>Наслов<input name="title" maxlength="180" placeholder="Ако је празно, користиће се назив фајла"></label>
+      <label>Категорија<select name="category">{% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}</select></label>
+      <label>Фајл<input class="file-input" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.txt,.jpg,.jpeg,.png" required></label>
+    </div>
+    <label>Кратак опис<input name="description" maxlength="500" placeholder="Коме или чему је документ намењен"></label>
+    <p class="hint">Максимална величина 25 MB. Дозвољени су PDF, Office, ODT/ODS, TXT, JPG и PNG.</p>
+    <button class="btn" type="submit">Постави документ</button>
+  </form>
+  {% endif %}
+
+  {% if rows %}
+  <div class="document-grid">
+    {% for document in rows %}
+    <article class="document-card">
+      <div class="document-details">
+        <span class="notice-label">{{ document.category }}</span><h2>{{ document.title }}</h2>
+        <div class="card-meta">{{ document.original_filename }} · {{ document.uploaded_at }}</div>
+        {% if document.description %}<p>{{ document.description }}</p>{% endif %}
+      </div>
+      <div class="file-actions"><a class="btn" href="{{ url_for('download_document', i=document.id) }}">Преузми</a>
+        {% if session.get('role') == 'admin' %}<form method="post" action="{{ url_for('delete_document', i=document.id) }}" onsubmit="return confirm('Обрисати овај документ?')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Обриши</button></form>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted empty">Још нема постављених докумената.</p>{% endif %}
+</div>
+{% endblock %}

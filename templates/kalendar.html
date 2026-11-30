@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <div class="section-head">
+    <div><h1>Календар активности</h1><p class="muted">Едукације, састанци и остали важни догађаји.</p></div>
+    {% if session.get('role') == 'admin' %}<a class="btn" href="{{ url_for('manage_activities') }}">Управљај активностима</a>{% endif %}
+  </div>
+  <div class="calendar-toolbar">
+    <a class="btn secondary" href="{{ url_for('calendar_view', month=previous_month) }}">← Претходни</a>
+    <h2>{{ month_label }}</h2><a class="btn secondary" href="{{ url_for('calendar_view') }}">Данас</a>
+    <a class="btn secondary" href="{{ url_for('calendar_view', month=next_month) }}">Следећи →</a>
+  </div>
+  <div class="calendar-grid">
+    {% for label in ['Пон', 'Уто', 'Сре', 'Чет', 'Пет', 'Суб', 'Нед'] %}<div class="calendar-weekday">{{ label }}</div>{% endfor %}
+    {% for week in weeks %}
+      {% for day in week %}
+      <div id="day-{{ day.date }}" class="calendar-day {% if not day.in_month %}outside{% endif %} {% if day.is_today %}today{% endif %}">
+        <div class="day-number">{{ day.number }}</div>
+        {% for event in day.events %}<div class="calendar-event">{% if event.event_time %}<time>{{ event.event_time }}</time> · {% endif %}{{ event.title }}{% if event.location %}<br>{{ event.location }}{% endif %}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

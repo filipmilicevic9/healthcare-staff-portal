@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block x %}
+<section class="panel">
+  <h1>Измени обавештење</h1>
+  <form class="upload-form" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Наслов<input name="title" value="{{ row.title }}" maxlength="180" required></label>
+    <label>Врста<select name="kind" required>{% for key, label in notice_types.items() %}<option value="{{ key }}" {% if row.kind == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Текст обавештења<textarea name="body" rows="7" maxlength="10000" required>{{ row.body }}</textarea></label>
+    <div class="admin-actions"><button class="btn" type="submit">Сачувај</button><a class="btn secondary" href="{{ url_for('manage_announcements') }}">Откажи</a></div>
+  </form>
+</section>
+{% endblock %}

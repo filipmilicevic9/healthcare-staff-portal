@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block x %}
+<section class="panel auth-panel">
+  <h1>Пријава на интерни портал</h1>
+  {% if demo_mode %}<p>Демо налог: <strong>demo</strong> / <strong>Demo2026!</strong></p>{% endif %}
+  <form class="auth-form" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Корисничко име<input name="username" autocomplete="username" required autofocus></label>
+    <label>Лозинка<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Пријави се</button>
+  </form>
+</section>
+{% endblock %}

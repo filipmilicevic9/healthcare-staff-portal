@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block x %}
+<section class="panel auth-panel">
+  <h1>Почетно подешавање</h1>
+  <p class="muted">Направи први администраторски налог. Он ће моћи да додаје контакте и кориснике.</p>
+  <form class="auth-form" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Иницијализациони кључ<input type="password" name="setup_token" required autocomplete="off"></label>
+    <label>Корисничко име<input name="username" autocomplete="username" minlength="3" maxlength="40" required></label>
+    <span class="hint">Користи слова енглеске абецеде, бројеве и знакове . _ -.</span>
+    <label>Лозинка<input type="password" name="password" autocomplete="new-password" minlength="{{ min_password_length }}" required></label>
+    <label>Понови лозинку<input type="password" name="confirmation" autocomplete="new-password" minlength="{{ min_password_length }}" required></label>
+    <button class="btn" type="submit">Направи администратора</button>
+  </form>
+</section>
+{% endblock %}

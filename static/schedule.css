@@ -1,0 +1,30 @@
+
+main{max-width:1680px}.schedule-shell{display:grid;gap:14px}.schedule-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;flex-wrap:wrap}.schedule-tabs{display:flex;gap:7px;flex-wrap:wrap}.schedule-tab{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--deep);font-weight:700}.schedule-tab.active{background:var(--deep);color:#fff;border-color:var(--deep)}.schedule-dates{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap}.schedule-dates label{font-size:13px}.date-click{width:175px;cursor:pointer}.schedule-actions{display:flex;gap:8px;flex-wrap:wrap}.schedule-status{min-height:20px;font-size:13px;color:var(--muted)}.schedule-status.ok{color:#24643b}.schedule-status.error{color:#9a271e}.week-wrap{width:100%;overflow-x:auto}.week-grid{display:grid;grid-template-columns:minmax(175px,1.2fr) repeat(5,minmax(150px,1fr));width:100%;min-width:970px;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 10px 32px #18354b12;overflow:hidden;background:#fff}.cell{padding:10px;border-right:1px solid #e1e8ed;border-bottom:1px solid #e1e8ed;min-width:0}.head{background:#18354b;color:#fff;text-align:center;font-weight:750;padding:10px 6px}.doctor{font-size:13px;font-weight:700;display:flex;align-items:center}.entry{display:grid;gap:5px;align-content:center;min-height:112px}.entry select{padding:7px 6px;font-size:12px;text-align:center}.detail-select.healthy{color:#147238;font-weight:700}.detail-select.sick{color:#b42318;font-weight:700}.absent-entry{display:flex;align-items:center;justify-content:center;min-height:112px}.absent-entry select{font-weight:800;text-align:center;color:#222;max-width:145px}.doctor-settings{margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}.doctor-name-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.week-caption{text-align:center;font-weight:700;color:var(--deep);margin:0}.hint-small{font-size:12px;color:var(--muted);margin:0}@media(max-width:700px){.schedule-dates{width:100%}.schedule-dates label{flex:1}.date-click{width:100%}.doctor-name-grid{grid-template-columns:1fr 1fr}}
+
+/* Pedantan, kompaktan pregled svih sedam lekara i pet radnih dana */
+.schedule-shell{padding:23px 25px 27px;border-radius:20px;box-shadow:0 16px 40px #18354b0b}
+.schedule-top h1{letter-spacing:-.035em;font-size:27px}
+.schedule-dates{position:relative}
+.date-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #ccd9e1;border-radius:11px;padding:11px 14px;color:#18354b;min-width:220px;cursor:pointer;font:inherit;font-weight:700;box-shadow:0 3px 12px #18354b0b}
+.date-trigger:hover,.date-trigger:focus-visible{border-color:#1769aa;outline:2px solid #1769aa22}
+.week-calendar{position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:322px;max-width:calc(100vw - 40px);background:#fff;border:1px solid #dce5eb;border-radius:16px;box-shadow:0 20px 55px #18354b30;padding:14px}
+.week-calendar[hidden]{display:none}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;color:#18354b}
+.cal-nav button{border:0;background:#eef4f8;border-radius:8px;padding:7px 11px;cursor:pointer;font-weight:800;color:#18354b}
+.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-days span{text-align:center;font-size:12px;font-weight:700;color:#667685;padding:8px 0}
+.cal-days button{width:100%;aspect-ratio:1;border:0;border-radius:9px;background:#fff;color:#18354b;font-weight:600;cursor:pointer;padding:0}
+.cal-days button:hover{background:#e9f2fb}.cal-days button.current-week{background:#e6f3fa;color:#145a8e}.cal-days button.selected-day{background:#1769aa;color:white}
+.week-grid{border-color:#dce5eb}.week-grid .head{font-size:14px;letter-spacing:.015em;line-height:1.6}.week-grid .head small{font-weight:500;color:#dbeaf2}
+.week-grid .doctor{font-size:13px;line-height:1.45;padding-left:16px;color:#18354b}
+.week-grid .cell{min-height:0}.week-grid .entry{min-height:119px;gap:7px;padding:10px 12px}
+.week-grid .entry select{background:#fff;border:1px solid #d7e2e9;border-radius:8px;min-height:32px;line-height:1.25;font-size:12px;box-shadow:0 2px 5px #18354b08}
+.week-grid .entry select:focus{border-color:#1769aa;outline:2px solid #1769aa22}
+.week-grid .entry .detail-select.healthy{background:#edf9f1;border-color:#c9e7d3;color:#167344}
+.week-grid .entry .detail-select.sick{background:#fff0f1;border-color:#f1cbd0;color:#b42332}
+.week-grid .entry.absent-entry{min-height:119px;background:#f3f6f8}
+.week-grid .entry.absent-entry select{max-width:none}
+.week-grid .cell.doctor:nth-of-type(12n+1){background:#f6f9fb}
+.week-caption{font-size:14px;letter-spacing:.015em}
+@media(max-width:700px){.schedule-shell{padding:15px}.week-calendar{left:0}.date-trigger{min-width:185px}}
+.doctor-list{display:grid;gap:8px;max-width:720px}.doctor-row{display:grid;grid-template-columns:38px minmax(220px,1fr) 40px;gap:8px;align-items:center}.doctor-number{height:38px;display:grid;place-items:center;border-radius:9px;background:#eef4f8;color:#18354b;font-weight:800}.doctor-row input{margin:0}.doctor-remove{height:38px;border:1px solid #ead1d1;background:#fff5f5;color:#a22;border-radius:9px;font-size:22px;cursor:pointer}.doctor-remove:hover{background:#ffe8e8}.doctor-settings-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.cal-nav-center{display:flex;gap:6px;align-items:center}.cal-nav select{border:1px solid #d7e2e9;background:#fff;border-radius:8px;padding:6px 7px;color:#18354b;font-weight:700}.cal-nav .month-select{min-width:112px}.cal-nav .year-select{width:82px}

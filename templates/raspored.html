@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block x %}
+<link rel="stylesheet" href="{{ url_for('static', filename='schedule.css') }}">
+<div class="panel schedule-shell">
+  <div class="schedule-top">
+    <div><h1 style="margin:0 0 5px">Распоред рада лекара</h1><p class="muted" style="margin:0">Служба за заштиту деце</p></div>
+    <div class="schedule-tabs"><span class="schedule-tab active">Деца</span><a class="schedule-tab" href="{{ url_for('specialist') }}">Специјалистичка</a><a class="schedule-tab" href="{{ url_for('dental') }}">Стоматологија</a><a class="schedule-tab" href="{{ url_for('gynecology') }}">Гинекологија</a></div>
+  </div>
+  <div class="schedule-top">
+    <div class="schedule-dates">
+      <label>Недеља <button class="date-trigger" id="dateTrigger" type="button" aria-haspopup="dialog" aria-expanded="false">📅 <span id="selectedWeek">{{ schedule.datum_od }}</span> <span>⌄</span></button></label>
+      <input id="datumOd" type="hidden" value="{{ schedule.datum_od }}">
+      <div id="weekCalendar" class="week-calendar" role="dialog" aria-label="Изабери недељу" hidden></div>
+      <button class="btn" id="applyDates" type="button">Прикажи недељу</button>
+    </div>
+    <div class="schedule-actions"><a class="btn secondary" id="pdfBtn" href="{{ url_for('schedule_deca_pdf') }}" target="_blank" rel="noopener">Отвори PDF / Штампај</a>{% if can_edit_schedule('deca') %}<button class="btn danger" id="resetBtn" type="button">Рестартуј</button>{% endif %}</div>
+  </div>
+  <p class="hint-small">Календар почиње понедељком. Изабери било који датум за приказ целе радне недеље.</p>
+  <p id="weekCaption" class="week-caption"></p>
+  <div id="status" class="schedule-status"></div>
+  <div class="week-wrap"><div id="scheduleGrid" class="week-grid"></div></div>
+
+  {% if can_edit_schedule('deca') %}
+  <details class="doctor-settings"><summary><b>Подешавање лекара</b></summary>
+    <form method="post" action="{{ url_for('schedule_deca_doctors') }}" style="margin-top:12px" id="doctorsForm">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <p class="hint-small" style="margin-bottom:10px">Унеси само лекаре који треба да се приказују. Ако унесеш 5 лекара, распоред и PDF имаће 5 редова.</p>
+      <div class="doctor-list" id="doctorList">{% for doctor in schedule.lekari %}<div class="doctor-row"><span class="doctor-number">{{ loop.index }}</span><input name="lekari" value="{{ doctor.ime }}" placeholder="Презиме лекара" required><button class="doctor-remove" type="button" title="Уклони лекара">×</button></div>{% endfor %}</div>
+      <div class="doctor-settings-actions"><button class="btn secondary" id="addDoctor" type="button">+ Додај лекара</button><button class="btn" type="submit">Сачувај списак</button></div>
+    </form>
+  </details>
+  {% endif %}
+</div>
+<script>
+const canEdit={{ can_edit_schedule('deca')|tojson }}; const csrf={{ csrf_token|tojson }}; let schedule={{ schedule|tojson }};
+const shifts=["","преподне","поподне","ОДСУТНА","ПРАЗНИК"];
+function key(id,date){return `${id}|${date}`}
+function entries(){return new Map(schedule.unosi.map(x=>[key(x.lekar_id,x.datum),x]))}
+function optionsFor(shift,slot){if(shift==='преподне'){const t=slot===1?'07-10':'10:30-13:30';return [`здрава ${t}`,`болесна ${t}`]}if(shift==='поподне'){const t=slot===1?'13:30-16:30':'16:30-20';return [`здрава ${t}`,`болесна ${t}`]}return []}
+function esc(v){const d=document.createElement('div');d.textContent=v??'';return d.innerHTML}
+function fmt(s){const [y,m,d]=s.split('-');return `${d}.${m}.${y}.`}
+function selectHtml(cls,values,current,placeholder){return `<select class="${cls}"><option value="">${placeholder}</option>${values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
+function entryHtml(doc,day,e){
+ const shiftOpts=shifts.map(v=>`<option value="${v}" ${e.smena===v?'selected':''}>${v||'— смена —'}</option>`).join('');
+ if(e.smena==='ОДСУТНА'||e.smena==='ПРАЗНИК') return `<div class="cell absent-entry entry" data-id="${doc.id}" data-date="${day.datum}"><select class="shift-select">${shiftOpts}</select></div>`;
+ const o1=optionsFor(e.smena,1),o2=optionsFor(e.smena,2);
+ return `<div class="cell entry" data-id="${doc.id}" data-date="${day.datum}"><select class="shift-select">${shiftOpts}</select>${selectHtml('detail-select',o1,e.detalj1,e.smena?'— здрава / болесна —':'— прво смена —')}${selectHtml('detail-select',o2,e.detalj2,e.smena?'— здрава / болесна —':'— прво смена —')}</div>`;
+}
+function render(){const g=document.getElementById('scheduleGrid'),em=entries();g.innerHTML='<div class="cell head">Лекар</div>'+schedule.dani.map(d=>`<div class="cell head">${d.naziv}<br><small>${fmt(d.datum)}</small></div>`).join('');schedule.lekari.forEach(doc=>{g.insertAdjacentHTML('beforeend',`<div class="cell doctor">${esc(doc.ime)}</div>`);schedule.dani.forEach(day=>{const e=em.get(key(doc.id,day.datum))||{smena:'',detalj1:'',detalj2:''};g.insertAdjacentHTML('beforeend',entryHtml(doc,day,e))})});document.getElementById('weekCaption').textContent=`Недеља: ${fmt(schedule.datum_od)} - ${fmt(schedule.datum_do)}`;bind();paintDetails()}
+function bind(){if(!canEdit){document.querySelectorAll('#scheduleGrid select').forEach(x=>x.disabled=true);return;}document.querySelectorAll('.shift-select').forEach(x=>x.addEventListener('change',changeShift));document.querySelectorAll('.detail-select').forEach((x,i)=>x.addEventListener('change',changeDetail));}
+function paintDetails(){document.querySelectorAll('.detail-select').forEach(s=>{s.classList.remove('healthy','sick');if(s.value.startsWith('здрава'))s.classList.add('healthy');if(s.value.startsWith('болесна'))s.classList.add('sick')})}
+async function api(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({...body,revision:schedule.revision})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Грешка.');return d}
+async function changeShift(ev){const box=ev.target.closest('.entry');setStatus('Чувам…');try{const d=await api('/api/raspored/deca/unosi',{lekar_id:+box.dataset.id,datum:box.dataset.date,smena:ev.target.value});const e=schedule.unosi.find(x=>x.lekar_id===+box.dataset.id&&x.datum===box.dataset.date);schedule.revision=d.revision;Object.assign(e,d);render();setStatus('Сачувано.','ok')}catch(e){setStatus(e.message,'error');render()}}
+async function changeDetail(ev){const box=ev.target.closest('.entry'),sels=[...box.querySelectorAll('.detail-select')],slot=sels.indexOf(ev.target)+1;setStatus('Чувам…');try{const d=await api('/api/raspored/deca/detalj',{lekar_id:+box.dataset.id,datum:box.dataset.date,slot,vrednost:ev.target.value});const e=schedule.unosi.find(x=>x.lekar_id===+box.dataset.id&&x.datum===box.dataset.date);schedule.revision=d.revision;e[`detalj${slot}`]=ev.target.value;paintDetails();setStatus('Сачувано.','ok')}catch(e){setStatus(e.message,'error');render()}}
+document.getElementById('applyDates').addEventListener('click',loadWeek);
+const cal=document.getElementById('weekCalendar'), trigger=document.getElementById('dateTrigger');
+let calendarMonth=new Date(schedule.datum_od+'T12:00:00');
+const monthNames=['јануар','фебруар','март','април','мај','јун','јул','август','септембар','октобар','новембар','децембар'];
+function isoLocal(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function drawCalendar(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();
+ const first=new Date(y,m,1,12), offset=(first.getDay()+6)%7;
+ const n=new Date(y,m+1,0).getDate();
+ const years=[]; for(let yy=y-5;yy<=y+5;yy++) years.push(yy);
+ let h=`<div class="cal-nav"><button type="button" data-nav="-1" aria-label="Претходни месец">‹</button><div class="cal-nav-center"><select class="month-select" aria-label="Месец">${monthNames.map((name,i)=>`<option value="${i}" ${i===m?'selected':''}>${name}</option>`).join('')}</select><select class="year-select" aria-label="Година">${years.map(yy=>`<option value="${yy}" ${yy===y?'selected':''}>${yy}</option>`).join('')}</select></div><button type="button" data-nav="1" aria-label="Следећи месец">›</button></div><div class="cal-days">`;
+ ['Пон','Уто','Сре','Чет','Пет','Суб','Нед'].forEach(x=>h+=`<span>${x}</span>`);
+ for(let i=0;i<offset;i++)h+='<span></span>';
+ for(let day=1;day<=n;day++){
+  const d=new Date(y,m,day,12),iso=isoLocal(d);
+  const inWeek=iso>=schedule.datum_od&&iso<=schedule.datum_do;
+  h+=`<button type="button" data-date="${iso}" class="${inWeek?'current-week':''} ${iso===schedule.datum_od?'selected-day':''}" aria-label="${day}. ${monthNames[m]}">${day}</button>`;
+ }
+ cal.innerHTML=h+'</div>';
+ cal.querySelectorAll('[data-nav]').forEach(b=>b.onclick=(ev)=>{ev.stopPropagation();calendarMonth=new Date(y,m+Number(b.dataset.nav),1,12);drawCalendar()});
+ cal.querySelector('.month-select').onchange=ev=>{calendarMonth=new Date(y,Number(ev.target.value),1,12);drawCalendar()};
+ cal.querySelector('.year-select').onchange=ev=>{calendarMonth=new Date(Number(ev.target.value),m,1,12);drawCalendar()};
+ cal.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{datumOd.value=b.dataset.date;cal.hidden=true;trigger.setAttribute('aria-expanded','false');loadWeek()});
+}
+trigger.onclick=()=>{cal.hidden=!cal.hidden;trigger.setAttribute('aria-expanded',String(!cal.hidden));if(!cal.hidden){calendarMonth=new Date(datumOd.value+'T12:00:00');drawCalendar()}};
+document.addEventListener('click',e=>{if(!cal.contains(e.target)&&!trigger.contains(e.target)){cal.hidden=true;trigger.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){cal.hidden=true;trigger.setAttribute('aria-expanded','false')}});
+
+async function loadWeek(){setStatus('Учитавање…');try{const d=await api('/api/raspored/deca/datumi',{datum_od:datumOd.value});schedule=d.schedule;datumOd.value=schedule.datum_od;function renumberDoctors(){document.querySelectorAll('#doctorList .doctor-row').forEach((row,i)=>row.querySelector('.doctor-number').textContent=i+1)}
+function bindDoctorRemove(){document.querySelectorAll('.doctor-remove').forEach(btn=>btn.onclick=()=>{const rows=document.querySelectorAll('#doctorList .doctor-row');if(rows.length<=1){alert('Мора остати бар један лекар.');return}btn.closest('.doctor-row').remove();renumberDoctors()})}
+const addDoctorBtn=document.getElementById('addDoctor');
+if(addDoctorBtn){addDoctorBtn.onclick=()=>{const list=document.getElementById('doctorList');if(list.children.length>=20){alert('Максимално 20 лекара.');return}const row=document.createElement('div');row.className='doctor-row';row.innerHTML='<span class="doctor-number"></span><input name="lekari" placeholder="Презиме лекара" required><button class="doctor-remove" type="button" title="Уклони лекара">×</button>';list.appendChild(row);renumberDoctors();bindDoctorRemove();row.querySelector('input').focus()};bindDoctorRemove()}
+document.getElementById("selectedWeek").textContent=fmt(schedule.datum_od)+" — "+fmt(schedule.datum_do);render();setStatus('Недеља је учитана.','ok')}catch(e){setStatus(e.message,'error')}}
+document.getElementById('resetBtn')?.addEventListener('click',async()=>{if(!confirm('Обрисати све уносе за ову недељу?'))return;try{const d=await api('/api/raspored/deca/restart',{week:schedule.datum_od});schedule=d.schedule;render();setStatus('Распоред је очишћен.','ok')}catch(e){setStatus(e.message,'error')}});
+function setStatus(t,c=''){const s=document.getElementById('status');s.textContent=t;s.className='schedule-status '+c}
+function renumberDoctors(){document.querySelectorAll('#doctorList .doctor-row').forEach((row,i)=>row.querySelector('.doctor-number').textContent=i+1)}
+function bindDoctorRemove(){document.querySelectorAll('.doctor-remove').forEach(btn=>btn.onclick=()=>{const rows=document.querySelectorAll('#doctorList .doctor-row');if(rows.length<=1){alert('Мора остати бар један лекар.');return}btn.closest('.doctor-row').remove();renumberDoctors()})}
+const addDoctorBtn=document.getElementById('addDoctor');
+if(addDoctorBtn){addDoctorBtn.onclick=()=>{const list=document.getElementById('doctorList');if(list.children.length>=20){alert('Максимално 20 лекара.');return}const row=document.createElement('div');row.className='doctor-row';row.innerHTML='<span class="doctor-number"></span><input name="lekari" placeholder="Презиме лекара" required><button class="doctor-remove" type="button" title="Уклони лекара">×</button>';list.appendChild(row);renumberDoctors();bindDoctorRemove();row.querySelector('input').focus()};bindDoctorRemove()}
+document.getElementById("selectedWeek").textContent=fmt(schedule.datum_od)+" — "+fmt(schedule.datum_do);render();
+</script>
+{% endblock %}

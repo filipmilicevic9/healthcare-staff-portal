@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block x %}
+<div class="panel">
+  <div class="section-head"><div><h1>Управљање обавештењима</h1><p class="muted">Објави ново обавештење или измени постојеће.</p></div><a href="{{ url_for('announcements') }}">Прикажи кориснички приказ →</a></div>
+  <form class="upload-form" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Наслов<input name="title" maxlength="180" required></label>
+    <label>Врста<select name="kind" required>{% for key, label in notice_types.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>Текст обавештења<textarea name="body" rows="5" maxlength="10000" required></textarea></label>
+    <button class="btn" type="submit">Објави обавештење</button>
+  </form>
+
+  <h2 class="section-title">Објављена обавештења</h2>
+  {% if rows %}<div class="stack">
+    {% for item in rows %}
+    <article class="notice-card {{ item.kind }}">
+      <span class="notice-label">{{ notice_types.get(item.kind, 'Обавештење') }}</span><h2>{{ item.title }}</h2>
+      <div class="notice-body">{{ item.body }}</div><div class="card-meta">{{ item.created_at }}</div>
+      <div class="admin-actions"><a class="btn" href="{{ url_for('edit_announcement', i=item.id) }}">Измени</a>
+        <form method="post" action="{{ url_for('delete_announcement', i=item.id) }}" onsubmit="return confirm('Обрисати ово обавештење?')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn danger" type="submit">Обриши</button></form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>{% else %}<p class="muted">Још нема објављених обавештења.</p>{% endif %}
+</div>
+{% endblock %}

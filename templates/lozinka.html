@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block x %}
+<section class="panel auth-panel">
+  <h1>Промена лозинке</h1>
+  <form class="auth-form" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>Тренутна лозинка<input type="password" name="current_password" autocomplete="current-password" required></label>
+    <label>Нова лозинка<input type="password" name="new_password" autocomplete="new-password" minlength="{{ min_password_length }}" required></label>
+    <label>Понови нову лозинку<input type="password" name="confirmation" autocomplete="new-password" minlength="{{ min_password_length }}" required></label>
+    <button class="btn" type="submit">Сачувај нову лозинку</button>
+  </form>
+</section>
+{% endblock %}
